@@ -188,6 +188,16 @@ namespace ParquetViewer.Engine
             return parquetFiles.OrderBy(filename => filename);
         }
 
+        public static readonly string[] FeatherFileExtensions = [".feather", ".arrow", ".arrows"];
+
+        public static bool IsFeatherFile(string filePath) =>
+            FeatherFileExtensions.Any(extension => filePath.EndsWith(extension, StringComparison.InvariantCultureIgnoreCase));
+
+        public static IEnumerable<string> ListFeatherFiles(string folderPath) =>
+            Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories)
+                .Where(IsFeatherFile)
+                .OrderBy(filename => filename);
+
         public static void EZDispose(IEnumerable<IDisposable> disposables)
         {
             if (disposables is null)

@@ -131,9 +131,9 @@
     <value>Ham Metadatayı Kopyala</value>
   </data>
   <data name="copyRawThriftMetadataButton.ToolTip" xml:space="preserve">
-    <value>Ham Thrift metadatasını panoya kopyalar</value>
+    <value>Ham metadatayı panoya kopyalar</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Parquet Metadata Önizleyicisi</value>
+    <value>Dosya Metadata Önizleyicisi</value>
   </data>
 </root>

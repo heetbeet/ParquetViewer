@@ -549,7 +549,7 @@
     <value>208, 17</value>
   </metadata>
   <data name="openParquetFileDialog.Filter" xml:space="preserve">
-    <value>Parquet Files|*.parquet;*.snappy;*.gz;*.gzip</value>
+    <value>Supported Data Files|*.parquet;*.snappy;*.gz;*.gzip;*.feather;*.arrow;*.arrows|Parquet Files|*.parquet;*.snappy;*.gz;*.gzip|Feather/Arrow Files|*.feather;*.arrow;*.arrows</value>
   </data>
   <metadata name="mainMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>382, 17</value>
@@ -615,7 +615,7 @@
     <value>&amp;Open Folder</value>
   </data>
   <data name="openFolderToolStripMenuItem.ToolTipText" xml:space="preserve">
-    <value>All parquet files in the folder must have the same schema</value>
+    <value>All supported files in the folder must have the same schema</value>
   </data>
   <data name="toolStripSeparator.Size" type="System.Drawing.Size, System.Drawing">
     <value>223, 6</value>
@@ -973,7 +973,7 @@
     <value>795, 17</value>
   </metadata>
   <data name="openFolderDialog.Description" xml:space="preserve">
-    <value>Select a folder with parquet files</value>
+    <value>Select a folder with parquet, feather, or arrow files</value>
   </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>

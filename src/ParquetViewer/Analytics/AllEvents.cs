@@ -24,6 +24,7 @@ namespace ParquetViewer.Analytics
         public long ReadTimeMS { get; set; }
         public long IndexTimeMS { get; set; }
         public long RenderTimeMS { get; set; }
+        public string FileExtension { get; set; }
         [JsonIgnore]
         public ParquetEngineTypeId EngineType { get; set; }
         public string EngineTypeName => EngineType.ToString();
@@ -31,11 +32,12 @@ namespace ParquetViewer.Analytics
         public FileOpenEvent() : base(EVENT_TYPE)
         {
             this.FieldTypes = [];
+            this.FileExtension = string.Empty;
         }
 
         public static void FireAndForget(bool isFolder, int numPartitions, long numRows, int numRowGroups, int numFields,
             string[] fieldTypes, long recordOffset, long recordCount, int numLoadedFields, long totalLoadTimeMilliseconds,
-            long readTimeMS, long indexTimeMS, long renderTimeMS, ParquetEngineTypeId engineType)
+            long readTimeMS, long indexTimeMS, long renderTimeMS, string fileExtension, ParquetEngineTypeId engineType)
         {
             var _ = new FileOpenEvent
             {
@@ -52,14 +54,17 @@ namespace ParquetViewer.Analytics
                 ReadTimeMS = readTimeMS,
                 IndexTimeMS = indexTimeMS,
                 RenderTimeMS = renderTimeMS,
+                FileExtension = fileExtension,
                 EngineType = engineType,
             }.Record();
         }
 
         public enum ParquetEngineTypeId
         {
+            Unknown,
             ParquetNET,
-            DuckDB
+            DuckDB,
+            Arrow
         }
     }
 

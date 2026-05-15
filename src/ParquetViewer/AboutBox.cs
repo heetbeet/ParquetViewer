@@ -5,6 +5,7 @@ using ParquetViewer.Helpers;
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -26,7 +27,16 @@ namespace ParquetViewer
 
         private static FileAssociator _fileAssociator;
 
-        public static bool IsDefaultViewerForParquetFiles => _fileAssociator.IsFileAssociationSet(new(".parquet"));
+        private static readonly (string Extension, string Description)[] SupportedFileAssociations =
+        [
+            (".parquet", "Apache Parquet File"),
+            (".feather", "Apache Feather File"),
+            (".arrow", "Apache Arrow File"),
+            (".arrows", "Apache Arrow Stream File")
+        ];
+
+        public static bool IsDefaultViewerForSupportedFiles => SupportedFileAssociations
+            .All(fileAssociation => _fileAssociator.IsFileAssociationSet(new(fileAssociation.Extension)));
 
         static AboutBox()
         {
@@ -134,9 +144,9 @@ namespace ParquetViewer
         }
 
         /// <summary>
-        /// Toggles .parquet file association for the current executable. Requires the app to be running with administrator rights.
+        /// Toggles supported data file associations for the current executable. Requires the app to be running with administrator rights.
         /// </summary>
-        /// <param name="associate">Whether to associate or disassociate ParquetViewer as the default app for .parquet files</param>
+        /// <param name="associate">Whether to associate or disassociate ParquetViewer as the default app for supported files</param>
 
         public static void ToggleFileAssociation(bool associate)
         {
@@ -146,9 +156,19 @@ namespace ParquetViewer
             }
 
             if (associate)
-                _fileAssociator.SetFileAssociation(new(".parquet", "Apache Parquet File"));
+            {
+                foreach (var fileAssociation in SupportedFileAssociations)
+                {
+                    _fileAssociator.SetFileAssociation(new(fileAssociation.Extension, fileAssociation.Description));
+                }
+            }
             else
-                _fileAssociator.RemoveFileAssociation(new(".parquet"));
+            {
+                foreach (var fileAssociation in SupportedFileAssociations)
+                {
+                    _fileAssociator.RemoveFileAssociation(new(fileAssociation.Extension));
+                }
+            }
         }
 
         private void associateFileExtensionCheckBox_CheckedChanged(object? sender, EventArgs? e)
@@ -189,7 +209,7 @@ namespace ParquetViewer
         {
             try
             {
-                SetCheckboxSilent(IsDefaultViewerForParquetFiles);
+                SetCheckboxSilent(IsDefaultViewerForSupportedFiles);
             }
             catch
             {
@@ -223,9 +243,9 @@ namespace ParquetViewer
         }
 
         /// <summary>
-        /// Toggles .parquet file association for the current executable
+        /// Toggles supported data file associations for the current executable
         /// </summary>
-        /// <param name="associate">Whether to associate or disassociate ParquetViewer as the default app for .parquet files</param>
+        /// <param name="associate">Whether to associate or disassociate ParquetViewer as the default app for supported files</param>
         /// <param name="exitCode">Exit code if the elevated exe was successfully launched</param>
         /// <returns>True if association succeeded, False if it failed, and Null if the user canceled the operation</returns>
         public static bool? RunElevatedExeForFileAssociation(bool associate, out int? exitCode)

@@ -119,11 +119,11 @@
   </resheader>
   <data name="LoadedRecordCountRangeFormat" xml:space="preserve">
     <value>{0} to {1}</value>
-    <comment>This is the value shown in the bottom right status bar once records are loaded from a parquet file. Example: "0 to 1000"</comment>
+    <comment>This is the value shown in the bottom right status bar once records are loaded from a supported data file. Example: "0 to 1000"</comment>
   </data>
   <data name="LoadingDataLabelText" xml:space="preserve">
     <value>Loading Data</value>
-    <comment>Text shown when data is being loaded from a parquet file</comment>
+    <comment>Text shown when data is being loaded from a supported data file</comment>
   </data>
   <data name="CancelInitiatedLabelText" xml:space="preserve">
     <value>Cancelling...</value>
@@ -162,20 +162,20 @@
     <comment>Shown in the field selection dialog to bulk deselect checkmarks</comment>
   </data>
   <data name="ThriftMetadataCopiedToClipboardMessage" xml:space="preserve">
-    <value>Raw Thrift metadata copied to clipboard.</value>
-    <comment>Shown when the user clicks the Copy Raw Thrift Metadata button</comment>
+    <value>Raw metadata copied to clipboard.</value>
+    <comment>Shown when the user clicks the Copy Raw Metadata button</comment>
   </data>
   <data name="SaveRawMetadataToFileDialogTitle" xml:space="preserve">
     <value>Save raw metadata</value>
-    <comment>Shown when falling back to saving the raw thrift metadata to a file instead of the clipboard</comment>
+    <comment>Shown when falling back to saving the raw metadata to a file instead of the clipboard</comment>
   </data>
   <data name="MetadataSuccessfullyExportedToFileMessageFormat" xml:space="preserve">
     <value>Metadata successfully exported to: {0}</value>
-    <comment>Shown when raw thrift metadata is successfully exported to a file</comment>
+    <comment>Shown when raw metadata is successfully exported to a file</comment>
   </data>
   <data name="MetadataSuccessfullyExportedToFileMessageTitle" xml:space="preserve">
     <value>Export complete</value>
-    <comment>Shown when raw thrift metadata is successfully exported to a file</comment>
+    <comment>Shown when raw metadata is successfully exported to a file</comment>
   </data>
   <data name="MainWindowOpenFileTitleFormat" xml:space="preserve">
     <value>File: {0}</value>
@@ -246,7 +246,7 @@ Would you like to switch to a {2} file instead?</value>
   </data>
   <data name="CreateTableScriptCopiedToClipboardMessage" xml:space="preserve">
     <value>Create table script copied to clipboard!</value>
-    <comment>Shown when the user clicks the tool to generate the SQL CREATE TABLE script for the open parquet file(s)</comment>
+    <comment>Shown when the user clicks the tool to generate the SQL CREATE TABLE script for the open file(s)</comment>
   </data>
   <data name="CreateTableScriptFailedWithNoFieldsMessage" xml:space="preserve">
     <value>Please select some fields first to get the SQL script</value>
@@ -327,42 +327,42 @@ You can always change this setting later from the Help menu.</value>
     <comment>Message box title that is shown when asking the user if we can gather analytics data</comment>
   </data>
   <data name="FileExtensionAssociationPromptMessageFormat" xml:space="preserve">
-    <value>Would you like to associate ParquetViewer with .parquet files?
+    <value>Would you like to associate ParquetViewer with .parquet, .feather, .arrow, and .arrows files?
 
 Executable path: {0}
 
 You can also toggle this setting from the Help → About page.</value>
-    <comment>Message box text shown when we ask the user if they'd like to associate .parquet files with ParquetViewer</comment>
+    <comment>Message box text shown when we ask the user if they'd like to associate supported data files with ParquetViewer</comment>
   </data>
   <data name="FileExtensionAssociationPromptTitle" xml:space="preserve">
     <value>ParquetViewer file association request</value>
-    <comment>Message box title shown when we ask the user if they'd like to associate .parquet files with ParquetViewer</comment>
+    <comment>Message box title shown when we ask the user if they'd like to associate supported data files with ParquetViewer</comment>
   </data>
   <data name="FileExtensionAssociationCancelledMessage" xml:space="preserve">
-    <value>File association cancelled. If you change your mind and would like to change .parquet file association visit the Help → About page.</value>
-    <comment>Shown when the user clicks the X button on the UAC prompt AFTER we ask them if they'd like to associate ParquetViewer with parquet files</comment>
+    <value>File association cancelled. If you change your mind and would like to change file associations visit the Help → About page.</value>
+    <comment>Shown when the user clicks the X button on the UAC prompt AFTER we ask them if they'd like to associate ParquetViewer with supported data files</comment>
   </data>
   <data name="FileExtensionAssociationCancelledTitle" xml:space="preserve">
     <value>File association cancelled</value>
-    <comment>Shown when the user clicks the X button on the UAC prompt AFTER we ask them if they'd like to associate ParquetViewer with parquet files</comment>
+    <comment>Shown when the user clicks the X button on the UAC prompt AFTER we ask them if they'd like to associate ParquetViewer with supported data files</comment>
   </data>
   <data name="FileExtensionAssociationFailedMessageFormat" xml:space="preserve">
     <value>Something went wrong (Error code: {0}).
 
 You can try again from the Help → About page.</value>
-    <comment>Shown when file association fails AFTER we ask the user if they'd like to associate ParquetViewer with parquet files</comment>
+    <comment>Shown when file association fails AFTER we ask the user if they'd like to associate ParquetViewer with supported data files</comment>
   </data>
   <data name="FileExtensionAssociationFailedTitle" xml:space="preserve">
     <value>File association failed</value>
-    <comment>Shown when file association fails AFTER we ask the user if they'd like to associate ParquetViewer with parquet files</comment>
+    <comment>Shown when file association fails AFTER we ask the user if they'd like to associate ParquetViewer with supported data files</comment>
   </data>
   <data name="FileExtensionAssociationSucceededMessage" xml:space="preserve">
-    <value>Success! ParquetViewer is now your default application for .parquet files.</value>
-    <comment>Shown when file association succeeds AFTER we ask the user if they'd like to associate ParquetViewer with parquet files</comment>
+    <value>Success! ParquetViewer is now your default application for .parquet, .feather, .arrow, and .arrows files.</value>
+    <comment>Shown when file association succeeds AFTER we ask the user if they'd like to associate ParquetViewer with supported data files</comment>
   </data>
   <data name="FileExtensionAssociationSucceededTitle" xml:space="preserve">
     <value>File association succeeded</value>
-    <comment>Shown when file association succeeds AFTER we ask the user if they'd like to associate ParquetViewer with parquet files</comment>
+    <comment>Shown when file association succeeds AFTER we ask the user if they'd like to associate ParquetViewer with supported data files</comment>
   </data>
   <data name="DarkModePromptMessage" xml:space="preserve">
     <value>Would you like to use ParquetViewer in Dark Mode?

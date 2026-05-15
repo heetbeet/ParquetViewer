@@ -324,7 +324,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No valid parquet files found in folder. Invalid parquet files:.
+        ///   Looks up a localized string similar to No valid supported data files found in folder. Invalid files:.
         /// </summary>
         internal static string NoValidParquetFilesFoundErrorMessage {
             get {
@@ -387,7 +387,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Some files could not be loaded. Invalid Parquet files:.
+        ///   Looks up a localized string similar to Some files could not be loaded. Invalid files:.
         /// </summary>
         internal static string SomeInvalidParquetFilesFoundErrorMessage {
             get {
@@ -445,7 +445,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Could not load parquet file.
+        ///   Looks up a localized string similar to Could not load file.
         ///
         ///If the problem persists please consider opening a bug ticket in the project repo: Help → About
         ///

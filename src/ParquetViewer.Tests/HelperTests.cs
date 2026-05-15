@@ -36,7 +36,7 @@ namespace ParquetViewer.Tests
             ""dateTimeDisplayFormat"": ""{AppSettings.DateTimeDisplayFormat}"",
             ""systemMemory"": {(int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1048576.0 /*magic number*/)},
             ""processorCount"": {Environment.ProcessorCount},
-            ""isDefaultParquetViewer"": {AboutBox.IsDefaultViewerForParquetFiles.ToString().ToLower()},
+            ""isDefaultSupportedFileViewer"": {AboutBox.IsDefaultViewerForSupportedFiles.ToString().ToLower()},
             ""darkMode"": {AppSettings.DarkMode.ToString().ToLower()},
             ""cultureInfo"": ""{AppSettings.UserSelectedCulture ?? CultureInfo.CurrentUICulture}"",
             ""selfContainedExecutable"": {(isSelfContainedExecutable ? "true" : "false")}

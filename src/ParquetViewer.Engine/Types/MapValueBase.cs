@@ -28,13 +28,19 @@ namespace ParquetViewer.Engine
             Keys = keys;
             Values = values;
 
-            var mismatchedType = keys.Cast<object?>().Where(key => key != DBNull.Value).FirstOrDefault(key => key!.GetType() != keyType);
-            if (mismatchedType != null)
-                throw new ArgumentException($"The key's type {mismatchedType} doesn't match the passed key-type {keyType}");
+            if (keyType != typeof(object))
+            {
+                var mismatchedType = keys.Cast<object?>().Where(key => key != DBNull.Value).FirstOrDefault(key => key!.GetType() != keyType);
+                if (mismatchedType != null)
+                    throw new ArgumentException($"The key's type {mismatchedType} doesn't match the passed key-type {keyType}");
+            }
 
-            mismatchedType = values.Cast<object?>().Where(value => value != DBNull.Value).FirstOrDefault(value => value!.GetType() != valueType);
-            if (mismatchedType != null)
-                throw new ArgumentException($"The value's type {mismatchedType} doesn't match the passed value-type {valueType}");
+            if (valueType != typeof(object))
+            {
+                var mismatchedType = values.Cast<object?>().Where(value => value != DBNull.Value).FirstOrDefault(value => value!.GetType() != valueType);
+                if (mismatchedType != null)
+                    throw new ArgumentException($"The value's type {mismatchedType} doesn't match the passed value-type {valueType}");
+            }
 
             //We need the types because if the key/value arraylists are empty
             //there's no way to determine what the type's supposed to be

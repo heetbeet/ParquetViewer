@@ -151,7 +151,7 @@
     <value>Seçimleri Kaldır (Sayı: {0})</value>
   </data>
   <data name="ThriftMetadataCopiedToClipboardMessage" xml:space="preserve">
-    <value>Ham Thrift metadatası panoya kopyalandı.</value>
+    <value>Ham metadata panoya kopyalandı.</value>
   </data>
   <data name="SaveRawMetadataToFileDialogTitle" xml:space="preserve">
     <value>Ham metadatayı kaydet</value>
@@ -281,7 +281,7 @@ Tercihinizi Yardım menüsunden her zaman değiştirebilirsiniz.</value>
     <value>Anonim Kullanım Verisi Toplansın mı?</value>
   </data>
   <data name="FileExtensionAssociationPromptMessageFormat" xml:space="preserve">
-    <value>ParquetViewer'ı .parquet dosyaları için varsayılan uygulama olarak ilişkilendirmek ister miydiniz?
+    <value>ParquetViewer'ı .parquet, .feather, .arrow ve .arrows dosyaları için varsayılan uygulama olarak ilişkilendirmek ister miydiniz?
 
 Uygulama konumu: {0}
 
@@ -305,7 +305,7 @@ Bu işlemi Yardım → Hakkında sayfasından tekrar deneyebilirsiniz.</value>
     <value>Uzantı ilişkilendirmesi başarısız oldu</value>
   </data>
   <data name="FileExtensionAssociationSucceededMessage" xml:space="preserve">
-    <value>Uzantı ilişkilendirmesi başarılı oldu! ParquetViewer .parquet dosyaları için varsayılan uygulamanız olarak ayarlanmıştır.</value>
+    <value>Uzantı ilişkilendirmesi başarılı oldu! ParquetViewer .parquet, .feather, .arrow ve .arrows dosyaları için varsayılan uygulamanız olarak ayarlanmıştır.</value>
   </data>
   <data name="FileExtensionAssociationSucceededTitle" xml:space="preserve">
     <value>Uzantı ilişkilendirmesi başarılı</value>

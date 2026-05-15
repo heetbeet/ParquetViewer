@@ -13,6 +13,7 @@ namespace ParquetViewer
     public partial class MetadataViewer : FormBase
     {
         private static readonly string THRIFT_METADATA = "Thrift Metadata";
+        private static readonly string ARROW_METADATA = "Arrow Metadata";
         private static readonly string APACHE_ARROW_SCHEMA = "ARROW:schema";
         private static readonly string PANDAS_SCHEMA = "pandas";
         private IParquetEngine? _parquetEngine;
@@ -58,13 +59,14 @@ namespace ParquetViewer
         private void MainBackgroundWorker_DoWork(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
             var metadataResult = new List<(string TabName, string Text)>();
+            var metadataTabName = _parquetEngine is Engine.Arrow.FeatherEngine ? ARROW_METADATA : THRIFT_METADATA;
             if (_parquetEngine!.Metadata != null)
             {
                 string json = ParquetMetadataAnalyzers.ThriftMetadataToJSON(_parquetEngine, _parquetEngine.RecordCount, _parquetEngine.Fields.Count);
-                metadataResult.Add((THRIFT_METADATA, json));
+                metadataResult.Add((metadataTabName, json));
             }
             else
-                metadataResult.Add((THRIFT_METADATA, Resources.Errors.NoThriftMetadataAvailableErrorMessage));
+                metadataResult.Add((metadataTabName, Resources.Errors.NoThriftMetadataAvailableErrorMessage));
 
             if (_parquetEngine.CustomMetadata != null)
             {
