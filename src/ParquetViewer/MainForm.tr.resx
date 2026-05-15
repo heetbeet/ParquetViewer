@@ -267,7 +267,7 @@
     <value>Klasör Aç</value>
   </data>
   <data name="openFolderToolStripMenuItem.ToolTipText" xml:space="preserve">
-    <value>Klasördeki tüm parquet dosyaları aynı veri şemasına sahip olmalıdır</value>
+    <value>Klasördeki tüm desteklenen dosyalar aynı veri şemasına sahip olmalıdır</value>
   </data>
   <data name="toolStripSeparator.Size" type="System.Drawing.Size, System.Drawing">
     <value>231, 6</value>

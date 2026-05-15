@@ -170,6 +170,7 @@ DocProject/Help/html
 
 # Click-Once directory
 publish/
+publish_selfcontained/
 
 # Publish Web Output
 *.[Pp]ublish.xml

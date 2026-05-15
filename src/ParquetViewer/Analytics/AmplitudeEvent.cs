@@ -36,7 +36,7 @@ namespace ParquetViewer.Analytics
             DateTimeDisplayFormat = AppSettings.DateTimeDisplayFormat.ToString(),
             SystemMemory = _systemRAM,
             Environment.ProcessorCount,
-            IsDefaultParquetViewer = AboutBox.IsDefaultViewerForParquetFiles,
+            IsDefaultSupportedFileViewer = AboutBox.IsDefaultViewerForSupportedFiles,
             AppSettings.DarkMode,
             CultureInfo = (AppSettings.UserSelectedCulture ?? CultureInfo.CurrentUICulture).ToString(),
 #if RELEASE_SELFCONTAINED

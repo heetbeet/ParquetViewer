@@ -1,3 +1,8 @@
+using Apache.Arrow;
+using Apache.Arrow.Arrays;
+using Apache.Arrow.Compression;
+using Apache.Arrow.Ipc;
+using Apache.Arrow.Types;
 using ParquetViewer.Engine.Exceptions;
 using ParquetViewer.Engine.Types;
 using System.Data;
@@ -30,6 +35,417 @@ namespace ParquetViewer.Tests
         {
 
         }
+    }
+
+    [TestClass]
+    public class FeatherEngineTests
+    {
+        [TestMethod]
+        public async Task FEATHER_FILE_TEST()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.feather");
+
+            try
+            {
+                using var batch = CreateFeatherTestRecordBatch(
+                    (1, "alpha", true, new DateTime(2026, 5, 15)),
+                    (2, "beta", false, new DateTime(2026, 5, 16)),
+                    (3, null, null, new DateTime(2026, 5, 17)));
+                await WriteArrowFileTestFileAsync(filePath, [batch]);
+
+                Assert.IsTrue(Engine.Arrow.FeatherEngine.CanOpenPath(filePath));
+                using var featherEngine = await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(filePath, default);
+
+                Assert.AreEqual(3, featherEngine.RecordCount);
+                Assert.AreEqual(1, featherEngine.NumberOfPartitions);
+                CollectionAssert.AreEqual(new List<string> { "id", "name", "is_active", "event_date" }, featherEngine.Fields);
+                Assert.AreEqual("Apache Arrow IPC / Feather", featherEngine.CustomMetadata["ARROW:format"]);
+                Assert.AreEqual("Apache Arrow IPC / Feather", featherEngine.Metadata.CreatedBy);
+                Assert.AreEqual(3, featherEngine.Metadata.RowCount);
+                Assert.AreEqual(1, featherEngine.Metadata.RowGroupCount);
+
+                var dataTable = (await featherEngine.ReadRowsAsync(featherEngine.Fields, 1, 2, default))(false);
+
+                Assert.HasCount(2, dataTable.Rows);
+                Assert.AreEqual(2, dataTable.Rows[0]["id"]);
+                Assert.AreEqual("beta", dataTable.Rows[0]["name"]);
+                Assert.IsFalse((bool)dataTable.Rows[0]["is_active"]);
+                Assert.AreEqual(DBNull.Value, dataTable.Rows[1]["name"]);
+                Assert.AreEqual(DBNull.Value, dataTable.Rows[1]["is_active"]);
+                Assert.AreEqual(new DateOnly(2026, 5, 17), dataTable.Rows[1]["event_date"]);
+            }
+            finally
+            {
+                File.Delete(filePath);
+            }
+        }
+
+        [TestMethod]
+        public async Task ARROW_STREAM_COMPRESSED_CHUNKED_TEST()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.arrows");
+
+            try
+            {
+                using var batch1 = CreateFeatherTestRecordBatch(
+                    (1, "alpha", true, new DateTime(2026, 5, 15)),
+                    (2, "beta", false, new DateTime(2026, 5, 16)));
+                using var batch2 = CreateFeatherTestRecordBatch(
+                    (3, null, null, new DateTime(2026, 5, 17)),
+                    (4, "delta", true, new DateTime(2026, 5, 18)));
+                await WriteArrowStreamTestFileAsync(filePath, [batch1, batch2], compressed: true);
+
+                Assert.IsTrue(Engine.Arrow.FeatherEngine.CanOpenPath(filePath));
+                using var featherEngine = await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(filePath, default);
+
+                Assert.AreEqual(4, featherEngine.RecordCount);
+                Assert.AreEqual(1, featherEngine.NumberOfPartitions);
+                Assert.AreEqual(2, featherEngine.Metadata.RowGroupCount);
+                CollectionAssert.AreEqual(new[] { 2, 2 }, featherEngine.Metadata.RowGroups.Select(rowGroup => rowGroup.RowCount).ToArray());
+
+                var dataTable = (await featherEngine.ReadRowsAsync(featherEngine.Fields, 1, 3, default))(false);
+
+                Assert.HasCount(3, dataTable.Rows);
+                Assert.AreEqual(2, dataTable.Rows[0]["id"]);
+                Assert.AreEqual(3, dataTable.Rows[1]["id"]);
+                Assert.AreEqual(4, dataTable.Rows[2]["id"]);
+                Assert.AreEqual(DBNull.Value, dataTable.Rows[1]["name"]);
+                Assert.AreEqual(DBNull.Value, dataTable.Rows[1]["is_active"]);
+                Assert.AreEqual(new DateOnly(2026, 5, 18), dataTable.Rows[2]["event_date"]);
+            }
+            finally
+            {
+                File.Delete(filePath);
+            }
+        }
+
+        [TestMethod]
+        public async Task FEATHER_FOLDER_TEST()
+        {
+            var folderPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                Directory.CreateDirectory(folderPath);
+                File.WriteAllText(Path.Combine(folderPath, "ignore.txt"), "not an Arrow file");
+
+                using var batch1 = CreateDefaultFeatherTestRecordBatch();
+                using var batch2 = CreateDefaultFeatherTestRecordBatch();
+                using var batch3 = CreateDefaultFeatherTestRecordBatch();
+                await WriteArrowFileTestFileAsync(Path.Combine(folderPath, "part-1.feather"), [batch1]);
+                await WriteArrowFileTestFileAsync(Path.Combine(folderPath, "part-2.arrow"), [batch2]);
+                await WriteArrowStreamTestFileAsync(Path.Combine(folderPath, "part-3.arrows"), [batch3]);
+
+                Assert.IsTrue(Engine.Arrow.FeatherEngine.CanOpenPath(folderPath));
+                using var featherEngine = await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(folderPath, default);
+
+                Assert.AreEqual(9, featherEngine.RecordCount);
+                Assert.AreEqual(3, featherEngine.NumberOfPartitions);
+
+                var dataTable = (await featherEngine.ReadRowsAsync(featherEngine.Fields, 2, 2, default))(false);
+
+                Assert.HasCount(2, dataTable.Rows);
+                Assert.AreEqual(3, dataTable.Rows[0]["id"]);
+                Assert.AreEqual(1, dataTable.Rows[1]["id"]);
+            }
+            finally
+            {
+                if (Directory.Exists(folderPath))
+                {
+                    Directory.Delete(folderPath, recursive: true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task FEATHER_METADATA_AND_FIXED_BINARY_TEST()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.feather");
+
+            try
+            {
+                using var recordBatch = CreateFixedBinaryMetadataRecordBatch();
+                await WriteArrowFileTestFileAsync(filePath, [recordBatch]);
+
+                using var featherEngine = await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(filePath, default);
+
+                Assert.AreEqual("unit-test", featherEngine.CustomMetadata["source"]);
+                Assert.AreEqual("fixed", featherEngine.CustomMetadata["field:payload:role"]);
+                Assert.AreEqual(typeof(ByteArrayValue), featherEngine.Metadata.SchemaTree.GetChild("payload").ClrType);
+                Assert.AreEqual(4, featherEngine.Metadata.SchemaTree.GetChild("payload").TypeLength);
+
+                var dataTable = (await featherEngine.ReadRowsAsync(["payload"], 0, int.MaxValue, default))(false);
+
+                Assert.HasCount(2, dataTable.Rows);
+                Assert.IsInstanceOfType<IByteArrayValue>(dataTable.Rows[0]["payload"]);
+                Assert.AreEqual("01-02-03-04", dataTable.Rows[0]["payload"].ToString());
+                Assert.IsInstanceOfType<IByteArrayValue>(dataTable.Rows[1]["payload"]);
+                Assert.AreEqual("05-06-07-08", dataTable.Rows[1]["payload"].ToString());
+            }
+            finally
+            {
+                File.Delete(filePath);
+            }
+        }
+
+        [TestMethod]
+        public async Task FEATHER_DENSE_UNION_MIXED_TYPES_TEST()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.feather");
+
+            try
+            {
+                using var recordBatch = CreateMixedUnionRecordBatch(UnionMode.Dense);
+                await WriteArrowFileTestFileAsync(filePath, [recordBatch]);
+
+                using var featherEngine = await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(filePath, default);
+
+                Assert.AreEqual(typeof(object), featherEngine.Metadata.SchemaTree.GetChild("mixed").ClrType);
+
+                var dataTable = (await featherEngine.ReadRowsAsync(["mixed"], 0, int.MaxValue, default))(false);
+
+                Assert.HasCount(4, dataTable.Rows);
+                Assert.AreEqual(typeof(object), dataTable.Columns["mixed"]!.DataType);
+                Assert.AreEqual(42, dataTable.Rows[0]["mixed"]);
+                Assert.AreEqual("answer", dataTable.Rows[1]["mixed"]);
+                Assert.IsInstanceOfType<IByteArrayValue>(dataTable.Rows[2]["mixed"]);
+                Assert.AreEqual("01-02-03-04", dataTable.Rows[2]["mixed"].ToString());
+                Assert.AreEqual(DBNull.Value, dataTable.Rows[3]["mixed"]);
+            }
+            finally
+            {
+                File.Delete(filePath);
+            }
+        }
+
+        [TestMethod]
+        public async Task FEATHER_SPARSE_UNION_MIXED_TYPES_TEST()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.feather");
+
+            try
+            {
+                using var recordBatch = CreateMixedUnionRecordBatch(UnionMode.Sparse);
+                await WriteArrowFileTestFileAsync(filePath, [recordBatch]);
+
+                using var featherEngine = await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(filePath, default);
+
+                Assert.AreEqual(typeof(object), featherEngine.Metadata.SchemaTree.GetChild("mixed").ClrType);
+
+                var dataTable = (await featherEngine.ReadRowsAsync(["mixed"], 0, int.MaxValue, default))(false);
+
+                Assert.HasCount(4, dataTable.Rows);
+                Assert.AreEqual(typeof(object), dataTable.Columns["mixed"]!.DataType);
+                Assert.AreEqual(42, dataTable.Rows[0]["mixed"]);
+                Assert.AreEqual("answer", dataTable.Rows[1]["mixed"]);
+                Assert.IsInstanceOfType<IByteArrayValue>(dataTable.Rows[2]["mixed"]);
+                Assert.AreEqual("01-02-03-04", dataTable.Rows[2]["mixed"].ToString());
+                Assert.AreEqual(DBNull.Value, dataTable.Rows[3]["mixed"]);
+            }
+            finally
+            {
+                File.Delete(filePath);
+            }
+        }
+
+        private static RecordBatch CreateDefaultFeatherTestRecordBatch() =>
+            CreateFeatherTestRecordBatch(
+                (1, "alpha", true, new DateTime(2026, 5, 15)),
+                (2, "beta", false, new DateTime(2026, 5, 16)),
+                (3, null, null, new DateTime(2026, 5, 17)));
+
+        private static RecordBatch CreateFeatherTestRecordBatch(
+            params (int Id, string? Name, bool? IsActive, DateTime EventDate)[] rows) =>
+            new RecordBatch.Builder()
+                .Append("id", nullable: false, builder => builder.Int32(arrayBuilder =>
+                {
+                    foreach (var row in rows)
+                    {
+                        arrayBuilder.Append(row.Id);
+                    }
+                }))
+                .Append("name", nullable: true, builder => builder.String(arrayBuilder =>
+                {
+                    foreach (var row in rows)
+                    {
+                        if (row.Name is null)
+                        {
+                            arrayBuilder.AppendNull();
+                        }
+                        else
+                        {
+                            arrayBuilder.Append(row.Name);
+                        }
+                    }
+                }))
+                .Append("is_active", nullable: true, builder => builder.Boolean(arrayBuilder =>
+                {
+                    foreach (var row in rows)
+                    {
+                        if (row.IsActive.HasValue)
+                        {
+                            arrayBuilder.Append(row.IsActive.Value);
+                        }
+                        else
+                        {
+                            arrayBuilder.AppendNull();
+                        }
+                    }
+                }))
+                .Append("event_date", nullable: true, builder => builder.Date32(arrayBuilder =>
+                {
+                    foreach (var row in rows)
+                    {
+                        arrayBuilder.Append(row.EventDate);
+                    }
+                }))
+                .Build();
+
+        private static RecordBatch CreateFixedBinaryMetadataRecordBatch()
+        {
+            var payloadType = new FixedSizeBinaryType(4);
+            var schema = new Schema(
+                [new Field("payload", payloadType, nullable: true, [new KeyValuePair<string, string>("role", "fixed")])],
+                [new KeyValuePair<string, string>("source", "unit-test")]);
+            var payloadArray = new FixedSizeBinaryArray(new ArrayData(
+                payloadType,
+                length: 2,
+                nullCount: 0,
+                offset: 0,
+                buffers: [ArrowBuffer.Empty, new ArrowBuffer(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 })],
+                children: []));
+
+            return new RecordBatch(schema, [payloadArray], length: 2);
+        }
+
+        private static RecordBatch CreateMixedUnionRecordBatch(UnionMode mode)
+        {
+            var unionFields = new[]
+            {
+                new Field("as_int", new Int32Type(), nullable: true),
+                new Field("as_text", new StringType(), nullable: true),
+                new Field("as_blob", BinaryType.Default, nullable: true),
+            };
+            var unionType = new UnionType(unionFields, [3, 7, 12], mode);
+            IArrowArray mixedArray = mode == UnionMode.Dense
+                ? CreateDenseMixedUnionArray(unionType)
+                : CreateSparseMixedUnionArray(unionType);
+            var schema = new Schema([new Field("mixed", unionType, nullable: true)], []);
+
+            return new RecordBatch(schema, [mixedArray], length: 4);
+        }
+
+        private static DenseUnionArray CreateDenseMixedUnionArray(UnionType unionType)
+        {
+            var typeIdsBuilder = new ArrowBuffer.Builder<byte>();
+            var valueOffsetsBuilder = new ArrowBuffer.Builder<int>();
+            var intBuilder = new Int32Array.Builder();
+            var stringBuilder = new StringArray.Builder();
+            var binaryBuilder = new BinaryArray.Builder();
+
+            typeIdsBuilder.Append(3);
+            valueOffsetsBuilder.Append(intBuilder.Length);
+            intBuilder.Append(42);
+
+            typeIdsBuilder.Append(7);
+            valueOffsetsBuilder.Append(stringBuilder.Length);
+            stringBuilder.Append("answer");
+
+            typeIdsBuilder.Append(12);
+            valueOffsetsBuilder.Append(binaryBuilder.Length);
+            binaryBuilder.Append([1, 2, 3, 4]);
+
+            typeIdsBuilder.Append(7);
+            valueOffsetsBuilder.Append(stringBuilder.Length);
+            stringBuilder.AppendNull();
+
+            return new DenseUnionArray(
+                unionType,
+                length: 4,
+                children: [intBuilder.Build(), stringBuilder.Build(), binaryBuilder.Build()],
+                typeIds: typeIdsBuilder.Build(),
+                valuesOffsetBuffer: valueOffsetsBuilder.Build());
+        }
+
+        private static SparseUnionArray CreateSparseMixedUnionArray(UnionType unionType)
+        {
+            var typeIdsBuilder = new ArrowBuffer.Builder<byte>();
+            var intBuilder = new Int32Array.Builder();
+            var stringBuilder = new StringArray.Builder();
+            var binaryBuilder = new BinaryArray.Builder();
+
+            typeIdsBuilder.Append(3);
+            intBuilder.Append(42);
+            stringBuilder.Append(string.Empty);
+            binaryBuilder.Append([]);
+
+            typeIdsBuilder.Append(7);
+            intBuilder.Append(0);
+            stringBuilder.Append("answer");
+            binaryBuilder.Append([]);
+
+            typeIdsBuilder.Append(12);
+            intBuilder.Append(0);
+            stringBuilder.Append(string.Empty);
+            binaryBuilder.Append([1, 2, 3, 4]);
+
+            typeIdsBuilder.Append(7);
+            intBuilder.Append(0);
+            stringBuilder.AppendNull();
+            binaryBuilder.Append([]);
+
+            return new SparseUnionArray(
+                unionType,
+                length: 4,
+                children: [intBuilder.Build(), stringBuilder.Build(), binaryBuilder.Build()],
+                typeIds: typeIdsBuilder.Build());
+        }
+
+        private static async Task WriteArrowFileTestFileAsync(string filePath, IReadOnlyList<RecordBatch> recordBatches,
+            bool compressed = false)
+        {
+            if (recordBatches.Count == 0)
+            {
+                throw new ArgumentException("At least one record batch is required.", nameof(recordBatches));
+            }
+
+            await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var writer = compressed
+                ? new ArrowFileWriter(stream, recordBatches[0].Schema, leaveOpen: false, CreateCompressedIpcOptions())
+                : new ArrowFileWriter(stream, recordBatches[0].Schema);
+            foreach (var recordBatch in recordBatches)
+            {
+                await writer.WriteRecordBatchAsync(recordBatch);
+            }
+
+            await writer.WriteEndAsync();
+        }
+
+        private static async Task WriteArrowStreamTestFileAsync(string filePath, IReadOnlyList<RecordBatch> recordBatches,
+            bool compressed = false)
+        {
+            if (recordBatches.Count == 0)
+            {
+                throw new ArgumentException("At least one record batch is required.", nameof(recordBatches));
+            }
+
+            await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var writer = compressed
+                ? new ArrowStreamWriter(stream, recordBatches[0].Schema, leaveOpen: false, CreateCompressedIpcOptions())
+                : new ArrowStreamWriter(stream, recordBatches[0].Schema);
+            foreach (var recordBatch in recordBatches)
+            {
+                await writer.WriteRecordBatchAsync(recordBatch);
+            }
+
+            await writer.WriteEndAsync();
+        }
+
+        private static IpcOptions CreateCompressedIpcOptions() => new()
+        {
+            CompressionCodec = CompressionCodecType.Zstd,
+            CompressionCodecFactory = new CompressionCodecFactory(),
+        };
     }
 
     public abstract class EngineTests

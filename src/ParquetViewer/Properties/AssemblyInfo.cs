@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 [assembly: AssemblyTitle("ParquetViewer")]
-[assembly: AssemblyDescription("Simple Windows desktop application for viewing Apache Parquet files\r\n" +
+[assembly: AssemblyDescription("Simple Windows desktop application for viewing Apache Parquet, Feather, and Arrow files\r\n" +
     "https://github.com/mukunku/ParquetViewer\r\n\r\n" +
     "Privacy policy: https://github.com/mukunku/ParquetViewer/wiki/Privacy-Policy")]
 [assembly: AssemblyConfiguration("")]

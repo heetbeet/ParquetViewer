@@ -16,7 +16,8 @@ namespace ParquetViewer.Engine
 
             foreach (var d in data)
             {
-                if (d != DBNull.Value && d is not null
+                if (Type != typeof(object)
+                    && d != DBNull.Value && d is not null
                     && Type != d.GetType())
                 {
                     throw new ArrayTypeMismatchException($"Data type {d.GetType()} doesn't match the passed type {type}");

@@ -113,8 +113,8 @@ namespace ParquetViewer
         /// We only ask for consent if the user launched the app at least twice, 1 day apart.
         /// </summary>
         /// <remarks>
-        /// TODO: Should we postpone asking analytics consent if this is also if we're also asking for .parquet file association?
-        ///   It would be annoying if we ask to become the user's default parquet viewer then also ask if we can gather
+        /// TODO: Should we postpone asking analytics consent if this is also if we're also asking for supported file association?
+        ///   It would be annoying if we ask to become the user's default data file viewer then also ask if we can gather
         ///   analytics back-to-back. But chances of that happening are slim so maybe we don't need to worry about it?
         /// </remarks>
         public static void GetUserConsentToGatherAnalytics()
@@ -150,7 +150,7 @@ namespace ParquetViewer
         }
 
         /// <summary>
-        /// We only ask for file extension association if the user opened at least 8 parquet files
+        /// We only ask for file extension association if the user opened at least 8 supported data files
         /// </summary>
         /// <remarks>
         /// We want to make sure we're not annoying the user and that the user is committed to
@@ -158,7 +158,7 @@ namespace ParquetViewer
         /// </remarks>
         public static void AskUserForFileExtensionAssociation()
         {
-            if (AppSettings.OpenedFileCount == 8 && !AboutBox.IsDefaultViewerForParquetFiles)
+            if (AppSettings.OpenedFileCount == 8 && !AboutBox.IsDefaultViewerForSupportedFiles)
             {
                 if (MessageBox.Show(
                         Resources.Strings.FileExtensionAssociationPromptMessageFormat.Format(Application.ExecutablePath),

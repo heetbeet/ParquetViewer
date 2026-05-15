@@ -168,7 +168,7 @@ namespace ParquetViewer
 
         private async void MainForm_Load(object sender, EventArgs e)
         {
-            //Open existing file on first load. Usually this means user double-clicked a parquet file with this utility as the default program.
+            //Open existing file on first load. Usually this means user double-clicked a supported data file with this utility as the default program.
             if (!string.IsNullOrWhiteSpace(this.fileToLoadOnLaunch))
             {
                 await this.OpenNewFileOrFolder(this.fileToLoadOnLaunch);
@@ -200,7 +200,7 @@ namespace ParquetViewer
             {
                 try
                 {
-                    this._openParquetEngine = await Engine.ParquetNET.ParquetEngine.OpenFileOrFolderAsync(this.OpenFileOrFolderPath, default);
+                    this._openParquetEngine = await OpenEngineAsync(this.OpenFileOrFolderPath, default);
                 }
                 catch (Exception ex)
                 {
@@ -277,6 +277,16 @@ namespace ParquetViewer
             }
         }
 
+        private static async Task<IParquetEngine> OpenEngineAsync(string fileOrFolderPath, System.Threading.CancellationToken cancellationToken)
+        {
+            if (Engine.Arrow.FeatherEngine.CanOpenPath(fileOrFolderPath))
+            {
+                return await Engine.Arrow.FeatherEngine.OpenFileOrFolderAsync(fileOrFolderPath, cancellationToken);
+            }
+
+            return await Engine.ParquetNET.ParquetEngine.OpenFileOrFolderAsync(fileOrFolderPath, cancellationToken);
+        }
+
         private async void LoadFileToGridview()
         {
             if (this._openParquetEngine is null)
@@ -291,7 +301,7 @@ namespace ParquetViewer
             catch (Exception unhandledEx)
             {
                 //Try DuckDB if Parquet.NET fails
-                if (this._openParquetEngine is Engine.DuckDB.ParquetEngine)
+                if (this._openParquetEngine is Engine.DuckDB.ParquetEngine or Engine.Arrow.FeatherEngine)
                     throw;
 
                 try
@@ -405,15 +415,13 @@ namespace ParquetViewer
                 $"    Load time: {loadTime:mm\\:ss\\.ff}" + Environment.NewLine +
                 $"    Index time: {indexTime:mm\\:ss\\.ff}" + Environment.NewLine +
                 $"    Render time: {renderTime:mm\\:ss\\.ff}" + Environment.NewLine +
-                $"Engine: {(engine is Engine.ParquetNET.ParquetEngine ? "ParquetNET" : "DuckDB")}";
+                $"Engine: {GetEngineDisplayName(engine)}";
 
                 loadingIcon?.Dispose();
 
                 if (wasSuccessful)
                 {
-                    var engineType = this._openParquetEngine is Engine.ParquetNET.ParquetEngine
-                        ? FileOpenEvent.ParquetEngineTypeId.ParquetNET
-                        : FileOpenEvent.ParquetEngineTypeId.DuckDB;
+                    var engineType = GetEngineType(engine);
 
                     FileOpenEvent.FireAndForget(
                         Directory.Exists(this.OpenFileOrFolderPath),
@@ -429,9 +437,40 @@ namespace ParquetViewer
                         (long)loadTime.TotalMilliseconds,
                         (long)indexTime.TotalMilliseconds,
                         (long)renderTime.TotalMilliseconds,
+                        GetOpenPathExtension(this.OpenFileOrFolderPath),
                         engineType);
                 }
             }
+        }
+
+        private static string GetEngineDisplayName(IParquetEngine engine) => engine switch
+        {
+            Engine.ParquetNET.ParquetEngine => "ParquetNET",
+#if RELEASE_SELFCONTAINED
+            Engine.DuckDB.ParquetEngine => "DuckDB",
+#endif
+            Engine.Arrow.FeatherEngine => "Arrow",
+            _ => engine.GetType().Name
+        };
+
+        private static FileOpenEvent.ParquetEngineTypeId GetEngineType(IParquetEngine engine) => engine switch
+        {
+            Engine.ParquetNET.ParquetEngine => FileOpenEvent.ParquetEngineTypeId.ParquetNET,
+#if RELEASE_SELFCONTAINED
+            Engine.DuckDB.ParquetEngine => FileOpenEvent.ParquetEngineTypeId.DuckDB,
+#endif
+            Engine.Arrow.FeatherEngine => FileOpenEvent.ParquetEngineTypeId.Arrow,
+            _ => FileOpenEvent.ParquetEngineTypeId.Unknown
+        };
+
+        private static string GetOpenPathExtension(string? fileOrFolderPath)
+        {
+            if (string.IsNullOrWhiteSpace(fileOrFolderPath) || Directory.Exists(fileOrFolderPath))
+            {
+                return string.Empty;
+            }
+
+            return Path.GetExtension(fileOrFolderPath).ToLowerInvariant();
         }
 
         private async Task OpenNewFileOrFolder(string fileOrFolderPath)

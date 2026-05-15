@@ -166,7 +166,7 @@
     <value>Belirtilen dosya/klasör artık bulunamıyor: {0}Lütfen başka bir dosya veya klasör açın.</value>
   </data>
   <data name="ParquetSchemaReadErrorMessage" xml:space="preserve">
-    <value>Parquet şeması okunamadı.</value>
+    <value>Dosya şeması okunamadı.</value>
   </data>
   <data name="SelectAtLeastOneFieldErrorMessage" xml:space="preserve">
     <value>En az bir alan seçin</value>
@@ -200,13 +200,13 @@ Lütfen farklı bir dosya tipi seçin veya kaydetmeye çalıştığınız alan s
     <value>Dosyaya aktarım başarısız oldu</value>
   </data>
   <data name="NoValidParquetFilesFoundErrorMessage" xml:space="preserve">
-    <value>Geçerli parquet dosyası bulunamadı. Bulunan geçersiz dosyalar:</value>
+    <value>Geçerli desteklenen veri dosyası bulunamadı. Bulunan geçersiz dosyalar:</value>
   </data>
   <data name="SomeInvalidParquetFilesFoundErrorMessage" xml:space="preserve">
-    <value>Bazı parquet dosyaları yüklenemedi. Bulunan geçersiz dosyalar:</value>
+    <value>Bazı dosyalar yüklenemedi. Bulunan geçersiz dosyalar:</value>
   </data>
   <data name="UnexpectedFileReadErrorMessageFormat" xml:space="preserve">
-    <value>Parquet dosyası okunamadı.
+    <value>Dosya okunamadı.
 
 Sorun devam ederse lütfen projenin GitHub repo'suna bildirmeyi düşünün: Yardım → Hakkında
 

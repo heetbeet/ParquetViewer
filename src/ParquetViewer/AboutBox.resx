@@ -341,7 +341,7 @@
     <value>24</value>
   </data>
   <data name="associateFileExtensionCheckBox.Text" xml:space="preserve">
-    <value>Associate with .parquet files</value>
+    <value>Associate with .parquet, .feather, .arrow, and .arrows files</value>
   </data>
   <data name="&gt;&gt;associateFileExtensionCheckBox.Name" xml:space="preserve">
     <value>associateFileExtensionCheckBox</value>

@@ -283,7 +283,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File association cancelled. If you change your mind and would like to change .parquet file association visit the Help → About page..
+        ///   Looks up a localized string similar to File association cancelled. If you change your mind and would like to change file associations visit the Help → About page..
         /// </summary>
         internal static string FileExtensionAssociationCancelledMessage {
             get {
@@ -321,7 +321,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Would you like to associate ParquetViewer with .parquet files?
+        ///   Looks up a localized string similar to Would you like to associate ParquetViewer with .parquet, .feather, .arrow, and .arrows files?
         ///
         ///Executable path: {0}
         ///
@@ -343,7 +343,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Success! ParquetViewer is now your default application for .parquet files..
+        ///   Looks up a localized string similar to Success! ParquetViewer is now your default application for .parquet, .feather, .arrow, and .arrows files..
         /// </summary>
         internal static string FileExtensionAssociationSucceededMessage {
             get {
@@ -614,7 +614,7 @@ namespace ParquetViewer.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Raw Thrift metadata copied to clipboard..
+        ///   Looks up a localized string similar to Raw metadata copied to clipboard..
         /// </summary>
         internal static string ThriftMetadataCopiedToClipboardMessage {
             get {

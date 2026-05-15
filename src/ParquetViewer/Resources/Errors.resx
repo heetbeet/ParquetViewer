@@ -167,11 +167,11 @@
   </data>
   <data name="NoFieldsFoundErrorMessage" xml:space="preserve">
     <value>The selected file/folder doesn't have any fields.</value>
-    <comment>Shown when the parquet file contains no fields</comment>
+    <comment>Shown when the file contains no fields</comment>
   </data>
   <data name="NoFieldsFoundErrorTitle" xml:space="preserve">
     <value>No fields found</value>
-    <comment>Shown when the parquet file contains no fields</comment>
+    <comment>Shown when the file contains no fields</comment>
   </data>
   <data name="NoThriftMetadataAvailableErrorMessage" xml:space="preserve">
     <value>No Thrift metadata available</value>
@@ -182,8 +182,8 @@
     <comment>Shown in the unlikely event where the open file(s) were somehow deleted</comment>
   </data>
   <data name="ParquetSchemaReadErrorMessage" xml:space="preserve">
-    <value>Could not read parquet schema.</value>
-    <comment>Generic error shown when ParquetViewer is unable to read the schema of a parquet file</comment>
+    <value>Could not read file schema.</value>
+    <comment>Generic error shown when ParquetViewer is unable to read the schema of a supported data file</comment>
   </data>
   <data name="SelectAtLeastOneFieldErrorMessage" xml:space="preserve">
     <value>Please select at least one field</value>
@@ -226,24 +226,24 @@ Please try another file format or reduce the amount of columns you are exporting
     <comment>Shown when an exception is encountered during a file export</comment>
   </data>
   <data name="NoValidParquetFilesFoundErrorMessage" xml:space="preserve">
-    <value>No valid parquet files found in folder. Invalid parquet files:</value>
-    <comment>Shown when the user tries to open a folder and all found parquet files are invalid</comment>
+    <value>No valid supported data files found in folder. Invalid files:</value>
+    <comment>Shown when the user tries to open a folder and all found supported data files are invalid</comment>
   </data>
   <data name="SomeInvalidParquetFilesFoundErrorMessage" xml:space="preserve">
-    <value>Some files could not be loaded. Invalid Parquet files:</value>
-    <comment>Shown when the user tries to open a folder and some of the found parquet files are invalid</comment>
+    <value>Some files could not be loaded. Invalid files:</value>
+    <comment>Shown when the user tries to open a folder and some of the found supported data files are invalid</comment>
   </data>
   <data name="UnexpectedFileReadErrorMessageFormat" xml:space="preserve">
-    <value>Could not load parquet file.
+    <value>Could not load file.
 
 If the problem persists please consider opening a bug ticket in the project repo: Help → About
 
 {0}</value>
-    <comment>Shown when we can't open a parquet file and we don't know why.</comment>
+    <comment>Shown when we can't open a supported data file and we don't know why.</comment>
   </data>
   <data name="MultipleSchemasDetectedErrorMessage" xml:space="preserve">
     <value>Multiple schemas detected.</value>
-    <comment>Shown when the user tries to open a folder containing parquet files with different schemas</comment>
+    <comment>Shown when the user tries to open a folder containing supported data files with different schemas</comment>
   </data>
   <data name="MalformedFieldErrorMessageFormat" xml:space="preserve">
     <value>{0}
@@ -261,7 +261,7 @@ If you think the file is valid please consider opening an issue in the GitHub re
   </data>
   <data name="MultipleSchemasDetectedEntriesErrorMessageFormat" xml:space="preserve">
     <value>SCHEMA-{0} FIELDS (TOP 5):</value>
-    <comment>Shown when the user tries to open a folder containing parquet files with different schemas</comment>
+    <comment>Shown when the user tries to open a folder containing supported data files with different schemas</comment>
   </data>
   <data name="CopyAsWhereTooLargeErrorMessage" xml:space="preserve">
     <value>The selected data is too large. Please select less cells.</value>
